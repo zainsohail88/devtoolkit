@@ -137,8 +137,6 @@ def check_yaml_limits(text: str, max_depth: int = MAX_DEPTH, max_nodes: int = MA
             elif isinstance(event, yaml.CollectionEndEvent):
                 depth -= 1
     except yaml.scanner.ScannerError as err:
-        # PyYAML 6.0.4 stops at 1,000 nested [ or { before this loop counts 100.
-        # Report that as the same nesting error.
         if err.problem == "exceeded maximum nesting depth":
             raise too_deep from err
         raise
