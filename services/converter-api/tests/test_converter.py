@@ -421,7 +421,7 @@ services:
     ["[" * 5000 + "]" * 5000, "- " * 5000 + "x", "a:\n" + "- " * 200 + "x"],
 )
 def test_deeply_nested_yaml_rejected(text):
-    with pytest.raises(ComposeError, match="nested too deeply"):
+    with pytest.raises(ComposeError, match="more than 100 levels deep is not supported"):
         parse_compose(text)
 
 
