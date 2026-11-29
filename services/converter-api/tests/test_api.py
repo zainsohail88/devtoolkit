@@ -99,7 +99,7 @@ def test_deep_nesting_is_not_a_server_error():
     assert response.status_code == 200
     assert response.json() == {
         "valid": False,
-        "error": "The YAML is nested too deeply. Use at most 100 levels of lists and mappings.",
+        "error": "YAML nested more than 100 levels deep is not supported.",
     }
 
 

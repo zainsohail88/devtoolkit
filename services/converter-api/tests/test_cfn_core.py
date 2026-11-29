@@ -151,7 +151,7 @@ def test_invalid_templates(text, message, line):
 def test_size_and_depth_limits():
     with pytest.raises(CfnError, match="longer than"):
         load_template("a" * (MAX_TEMPLATE_CHARS + 1))
-    with pytest.raises(CfnError, match="too deeply"):
+    with pytest.raises(CfnError, match="levels deep is not supported"):
         load_template("Resources: " + "[" * 150 + "]" * 150)
     with pytest.raises(CfnError, match="too deeply"):
         load_template('{"Resources": ' + "[" * 150 + "]" * 150 + "}")

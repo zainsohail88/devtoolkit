@@ -118,9 +118,7 @@ def check_yaml_limits(text: str, max_depth: int = MAX_DEPTH, max_nodes: int = MA
 
     Raises yaml.YAMLError for syntax errors, so callers can report them as usual.
     """
-    too_deep = YamlLimitError(
-        f"The YAML is nested too deeply. Use at most {max_depth} levels of lists and mappings."
-    )
+    too_deep = YamlLimitError(f"YAML nested more than {max_depth} levels deep is not supported.")
     depth = 0
     nodes = 0
     try:
