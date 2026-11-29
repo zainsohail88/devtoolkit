@@ -118,25 +118,32 @@ def check_yaml_limits(text: str, max_depth: int = MAX_DEPTH, max_nodes: int = MA
 
     Raises yaml.YAMLError for syntax errors, so callers can report them as usual.
     """
+    too_deep = YamlLimitError(
+        f"The YAML is nested too deeply. Use at most {max_depth} levels of lists and mappings."
+    )
     depth = 0
     nodes = 0
-    for event in yaml.parse(text, Loader=FAST_LOADER):
-        if isinstance(event, yaml.NodeEvent):
-            nodes += 1
-            if nodes > max_nodes:
-                raise YamlLimitError(
-                    f"The YAML is too large: it has more than {max_nodes:,} values. "
-                    "Make it smaller and try again."
-                )
-        if isinstance(event, yaml.CollectionStartEvent):
-            depth += 1
-            if depth > max_depth:
-                raise YamlLimitError(
-                    f"The YAML is nested too deeply. Use at most {max_depth} levels of lists "
-                    "and mappings."
-                )
-        elif isinstance(event, yaml.CollectionEndEvent):
-            depth -= 1
+    try:
+        for event in yaml.parse(text, Loader=FAST_LOADER):
+            if isinstance(event, yaml.NodeEvent):
+                nodes += 1
+                if nodes > max_nodes:
+                    raise YamlLimitError(
+                        f"The YAML is too large: it has more than {max_nodes:,} values. "
+                        "Make it smaller and try again."
+                    )
+            if isinstance(event, yaml.CollectionStartEvent):
+                depth += 1
+                if depth > max_depth:
+                    raise too_deep
+            elif isinstance(event, yaml.CollectionEndEvent):
+                depth -= 1
+    except yaml.scanner.ScannerError as err:
+        # libyaml from PyYAML 6.0.4 stops at 1,000 levels of [ or { while scanning ahead,
+        # before the events above reach max_depth. Report it the same way.
+        if err.problem == "exceeded maximum nesting depth":
+            raise too_deep from err
+        raise
 
 
 def check_node_count(data: Any, limit: int = MAX_NODES) -> None:
