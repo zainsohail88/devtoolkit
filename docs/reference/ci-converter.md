@@ -83,6 +83,8 @@ Azure runs a multi-line script to the end even when a line fails. The converted 
 | Run number | `github.run_number` | `CI_PIPELINE_IID` | `CIRCLE_BUILD_NUM` | `BUILD_NUMBER` | `Build.BuildId` |
 | Workspace | `github.workspace` | `CI_PROJECT_DIR` | `CIRCLE_WORKING_DIRECTORY` | `WORKSPACE` | `Build.SourcesDirectory` |
 
+Windows shells read references in their own form. On a Windows runner GitLab CI scripts use `$env:X`. Jenkins `pwsh` and `powershell` steps use `$env:X` and `bat` steps use `%X%`. A Jenkins step without a shell on a Windows agent becomes `pwsh`, as GitHub Actions runs it, with a note.
+
 The notes list every secret the target needs, with where to add it. CircleCI does not expand references in environment values, so such a value is left out with a note. Variable names with characters a shell does not allow (`node-version`) become `node_version`. Other expressions stay as written and get a note.
 
 ## Matrices

@@ -42,6 +42,16 @@ FIELD = TokenStyle(
     {"var": "${env.{name}}", "secret": "${env.{name}}", "matrix": "${{name}}"},
     {name: field for name, (field, _) in BUILTINS[JENKINS].items()},
 )
+# cmd and PowerShell read environment variables as %NAME% and $env:NAME, never ${NAME}.
+CMD = TokenStyle(
+    {"var": "%{name}%", "secret": "%{name}%", "matrix": "%{name}%"},
+    {name: "%" + variable + "%" for name, (_, variable) in BUILTINS[JENKINS].items()},
+)
+POWERSHELL = TokenStyle(
+    {"var": "$env:{name}", "secret": "$env:{name}", "matrix": "$env:{name}"},
+    {name: "$env:" + variable for name, (_, variable) in BUILTINS[JENKINS].items()},
+)
+SHELL_STYLES = {"bat": CMD, "pwsh": POWERSHELL, "powershell": POWERSHELL}
 SHELL_STEPS = {
     "": "sh",
     "bash": "sh",
@@ -311,7 +321,14 @@ class JenkinsRenderer:
                 "runs it with sh: check the command."
             )
         name = SHELL_STEPS.get(step.shell, "sh")
-        script = self.script(SHELL.format(step.command))
+        if not step.shell and job.runner == WINDOWS:
+            # GitHub Actions runs an unnamed shell on Windows as pwsh. sh fails there.
+            name = "pwsh"
+            self.notes.add(
+                f"Job '{job.title}' runs on Windows, so its steps without a shell became pwsh "
+                "steps. Check that the agent has PowerShell 7."
+            )
+        script = self.script(SHELL_STYLES.get(name, SHELL).format(step.command))
         if step.name:
             self.line(f"{name} label: {single_quoted(step.name)}, script: {script}")
         else:

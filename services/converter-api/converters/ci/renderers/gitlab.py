@@ -7,6 +7,7 @@ from typing import Any
 from converters.ci.adapt import first_line, setup_as_image
 from converters.ci.constants import (
     ALWAYS,
+    BUILTIN,
     BUILTINS,
     CACHE,
     CHECKOUT,
@@ -17,11 +18,12 @@ from converters.ci.constants import (
     GITLAB_KEYWORDS,
     GITLAB_RUNNER_TAGS,
     UPLOAD,
+    WINDOWS,
 )
 from converters.ci.graph import assign_stages
 from converters.ci.models import Job, Pipeline, Step, Triggers
 from converters.ci.notes import Notes
-from converters.ci.tokens import TokenStyle, readable, references, without_own_secrets
+from converters.ci.tokens import TokenStyle, readable, references, token, without_own_secrets
 from converters.ci.values import glob_to_regex, variable_name
 from converters.ci.yaml_io import dump_yaml
 
@@ -29,7 +31,13 @@ STYLE = TokenStyle(
     {"var": "${name}", "secret": "${name}", "matrix": "${name}"},
     {name: field for name, (field, _) in BUILTINS[GITLAB].items()},
 )
+# The GitLab.com Windows runners run scripts in PowerShell, which reads $env:NAME.
+POWERSHELL = TokenStyle(
+    {"var": "$env:{name}", "secret": "$env:{name}", "matrix": "$env:{name}"},
+    {name: "$env:" + variable for name, (_, variable) in BUILTINS[GITLAB].items()},
+)
 FAILED_ONLY = 'if [ "$CI_JOB_STATUS" = "failed" ]; then\n{command}\nfi'
+FAILED_ONLY_POWERSHELL = 'if ($env:CI_JOB_STATUS -eq "failed") {\n{command}\n}'
 MAX_CACHE_FILES = 2
 
 
@@ -231,17 +239,21 @@ class GitlabRenderer:
 
     def lines(self, job: Job, step: Step) -> list[str]:
         """The script lines of one run step."""
-        command = STYLE.format(step.command)
+        windows = job.runner == WINDOWS
+        style = POWERSHELL if windows else STYLE
+        command = style.format(step.command)
         if step.when == FAILURE:
-            command = FAILED_ONLY.replace("{command}", command)
+            template = FAILED_ONLY_POWERSHELL if windows else FAILED_ONLY
+            command = template.replace("{command}", command)
         if step.shell and step.shell not in ("bash", "sh"):
             self.notes.add(
                 f"Job '{job.title}' runs '{first_line(step.command)}' with {step.shell}. "
                 "GitLab CI uses the shell of the runner."
             )
         if step.working_directory:
-            directory = STYLE.format(step.working_directory)
-            return [f'cd "{directory}"', command, 'cd "$CI_PROJECT_DIR"']
+            directory = style.format(step.working_directory)
+            home = style.format(token(BUILTIN, "workspace"))
+            return [f'cd "{directory}"', command, f'cd "{home}"']
         return [command]
 
     def cache(self, job: Job, step: Step) -> dict[str, Any]:

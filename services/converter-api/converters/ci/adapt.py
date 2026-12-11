@@ -42,8 +42,8 @@ def setup_as_image(job: Job, notes: Notes) -> list[Step]:
 
 
 def first_line(command: str) -> str:
-    """The first line of a command, for notes."""
-    return command.strip().splitlines()[0] if command.strip() else ""
+    """The first line of a command, for notes, with references written as text."""
+    return readable(command.strip().splitlines()[0]) if command.strip() else ""
 
 
 def whole_versions(job: Job, version: str) -> None:
