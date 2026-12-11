@@ -124,6 +124,11 @@ class GitlabRenderer:
         body: dict[str, Any] = {"stage": job.stage}
         if job.image:
             body["image"] = STYLE.format(job.image)
+        elif not job.runner_label and job.runner not in GITLAB_RUNNER_TAGS:
+            self.notes.add(
+                f"Job '{job.title}' has no image, so GitLab CI uses the default image of the "
+                "runner. Set one if the job needs tools the runner image lacks."
+            )
         if job.services:
             body["services"] = [
                 self.service(entry.name, entry.image, entry.env) for entry in job.services
@@ -134,7 +139,7 @@ class GitlabRenderer:
         if not any(step.kind == CHECKOUT for step in steps):
             variables["GIT_STRATEGY"] = "none"
         for step in steps:
-            for key, value in step.env.items():
+            for key, value in without_own_secrets(step.env).items():
                 if variables.get(key, value) != value:
                     self.notes.add(
                         f"Job '{job.title}' sets {key} to different values in different steps. "

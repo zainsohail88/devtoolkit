@@ -139,7 +139,7 @@ Errors have the same shape as for the other endpoints, with `line` and `column` 
   "files": [
     {"path": ".gitlab-ci.yml", "content": "stages:\n  - test\ntest:\n  stage: test\n  script:\n    - make test\n"}
   ],
-  "notes": []
+  "notes": ["Job 'test' has no image, so GitLab CI uses the default image of the runner. Set one if the job needs tools the runner image lacks."]
 }
 ```
 

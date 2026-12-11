@@ -35,7 +35,10 @@ def test_convert_ci():
     [file] = body["files"]
     assert file["path"] == ".gitlab-ci.yml"
     assert yaml.safe_load(file["content"])["test"]["script"] == ["make test"]
-    assert body["notes"] == []
+    assert body["notes"] == [
+        "Job 'test' has no image, so GitLab CI uses the default image of the runner. Set one if "
+        "the job needs tools the runner image lacks."
+    ]
 
 
 def test_convert_ci_errors_have_a_position():

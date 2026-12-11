@@ -193,6 +193,8 @@ def test_renderer_branches():
     assert body["cache"][1]["key"]["files"] == ["a", "b"]
     assert body["artifacts"] == {"name": "one", "paths": ["x", "y"], "when": "on_failure"}
     assert notes.items == [
+        "Job 'image' has no image, so GitLab CI uses the default image of the runner. Set one "
+        "if the job needs tools the runner image lacks.",
         "Job 'image' sets X to different values in different steps. GitLab CI sets it once per "
         "job: check its value.",
         "The cache key of job 'image' hashes more than two files. GitLab CI takes two: the "
