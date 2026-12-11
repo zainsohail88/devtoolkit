@@ -11,7 +11,7 @@
 {% set files_stacked = true %}
 {% include "_files.html" %}
 {% if resources %}
-<details class="mt-6 rounded-lg border border-divider bg-surface-raised p-4">
+<details class="mt-6 panel">
   <summary class="flex min-h-11 cursor-pointer items-center gap-2 font-medium">{% include "icons/list-tree.svg" %} Where each resource went ({{ resources|length }})</summary>
   <div class="mt-3 overflow-x-auto">
     <table class="w-full text-left text-small">
@@ -32,7 +32,7 @@
 </details>
 {% endif %}
 {% if notes %}
-<section class="mt-6 rounded-lg border border-divider bg-surface-raised p-4" aria-labelledby="notes-heading">
+<section class="mt-6 panel" aria-labelledby="notes-heading">
   <h3 id="notes-heading" class="flex items-center gap-2 font-medium">{% include "icons/info.svg" %} Review before you deploy ({{ notes|length }})</h3>
   <p class="mt-1 text-small text-ink-muted">Each item needs a decision from you. Everything else converted as it is. The zip download includes this list as CONVERSION_NOTES.md.</p>
   <ul class="mt-3 grid gap-2 text-small">
@@ -41,7 +41,7 @@
 </section>
 {% endif %}
 {% elif not error %}
-<div class="grid min-h-72 place-items-center rounded-lg border border-dashed border-hairline p-6 text-center text-small text-ink-muted" data-empty>
+<div class="placeholder" data-empty>
   <div>
     <span class="mx-auto inline-flex size-10 items-center justify-center rounded-md bg-accent-soft text-ink-on-accent-soft">{% include "icons/folder-open.svg" %}</span>
     <p class="mt-3">Your Terraform files show up here.</p>

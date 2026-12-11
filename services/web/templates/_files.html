@@ -1,5 +1,5 @@
 <div class="grid gap-3{% if not files_stacked %} md:grid-cols-[14rem_1fr]{% endif %}" data-files>
-  <nav aria-label="Generated files" class="rounded-lg border border-divider bg-surface-raised p-2">
+  <nav aria-label="Generated files" class="rounded-lg bg-surface-raised p-2 shadow-card">
     <p class="px-3 py-2 text-small text-ink-muted">{{ files|length }} file{{ '' if files|length == 1 else 's' }}{% if files_label %}, {{ files_label }}{% endif %}</p>
     <ul role="tablist" class="grid gap-1{% if files_stacked %} grid-cols-2 sm:grid-cols-3{% endif %}">
       {% for file in files %}

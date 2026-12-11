@@ -4,8 +4,9 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-4">
   <div>
-    <h1 class="text-step-2 font-semibold">Docker Compose → Kubernetes</h1>
-    <p class="mt-1 max-w-measure text-ink-muted">Paste your Compose file to get Kubernetes manifests or a Helm chart. Health checks turn into probes, <code class="font-mono">depends_on</code> into init containers and named volumes into persistent volume claims. You get only the resources your services use.</p>
+    <p class="label text-ink-muted">Converter</p>
+    <h1 class="mt-3 text-step-2 font-bold">Docker Compose → Kubernetes</h1>
+    <p class="mt-3 max-w-measure text-ink-muted">Paste your Compose file to get Kubernetes manifests or a Helm chart. Health checks turn into probes, <code class="font-mono">depends_on</code> into init containers and named volumes into persistent volume claims. You get only the resources your services use.</p>
   </div>
 </div>
 
@@ -23,9 +24,9 @@
     <div class="editor" data-editor data-placeholder="services:&#10;  web:&#10;    image: nginx&#10;    ports:&#10;      - &quot;8080:80&quot;">
       <textarea name="compose_yaml" rows="18" spellcheck="false" aria-label="docker-compose.yaml" class="field font-mono text-small" data-editor-source>{{ compose_yaml }}</textarea>
     </div>
-    <p class="text-small text-ink-muted">Drop a file onto the editor or press <kbd class="rounded-sm border border-hairline px-1 font-mono">Ctrl</kbd>+<kbd class="rounded-sm border border-hairline px-1 font-mono">Enter</kbd> to convert.</p>
+    <p class="text-small text-ink-muted">Drop a file onto the editor or press <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Enter</kbd> to convert.</p>
 
-    <div class="flex flex-wrap items-end gap-4 rounded-lg border border-divider bg-surface-raised p-4">
+    <div class="flex flex-wrap items-end gap-4 panel">
       <label class="grid gap-1 text-small">
         <span class="font-medium">Namespace</span>
         <input type="text" name="namespace" value="{{ namespace }}" pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?" class="field w-44 font-mono">
