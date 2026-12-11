@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}CI converter · DevToolkit{% endblock %}
+{% block description %}Convert a CI pipeline between GitHub Actions, GitLab CI, CircleCI, Jenkins and Azure Pipelines.{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-step-2 font-semibold">CI converter</h1>
+    <p class="mt-1 max-w-measure text-ink-muted">Paste a pipeline config and pick the system to convert it to. Jobs, their order, runner images, services, caches, artifacts, matrices and branch conditions convert in any direction between GitHub Actions, GitLab CI, CircleCI, Jenkins and Azure Pipelines. Anything without an exact match is listed under the result.</p>
+  </div>
+</div>
+
+<form method="post" action="/ci-converter" enctype="multipart/form-data" class="mt-6 grid gap-6 lg:grid-cols-2" data-tool-form data-result-target="#result">
+  <section aria-labelledby="input-heading" class="grid min-w-0 content-start gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="input-heading" class="font-mono text-small font-medium">pipeline config</h2>
+      <div class="flex flex-wrap items-center gap-1">
+        <span class="text-small text-ink-muted">{% include "icons/wand-sparkles.svg" %}<span class="sr-only">Load an example:</span></span>
+        {% for key, label in systems.items() %}
+        <a href="/ci-converter?example={{ key }}" class="btn btn-ghost btn-sm">{{ label }}</a>
+        {% endfor %}
+        <label class="btn btn-ghost btn-sm cursor-pointer">{% include "icons/upload.svg" %} Upload
+          <input type="file" name="config_file" class="sr-only" data-file-input>
+        </label>
+      </div>
+    </div>
+    <div class="editor" data-editor data-placeholder="on: push&#10;jobs:&#10;  test:&#10;    runs-on: ubuntu-latest&#10;    steps:&#10;      - run: make test">
+      <textarea name="config" rows="18" spellcheck="false" aria-label="Pipeline config" class="field font-mono text-small" data-editor-source>{{ config }}</textarea>
+    </div>
+    <p class="text-small text-ink-muted">Drop a file onto the editor or press <kbd class="rounded-sm border border-hairline px-1 font-mono">Ctrl</kbd>+<kbd class="rounded-sm border border-hairline px-1 font-mono">Enter</kbd> to convert. Jenkinsfiles must be declarative: they start with <code class="font-mono">pipeline {</code>.</p>
+
+    <div class="flex flex-wrap items-end gap-4 rounded-lg border border-divider bg-surface-raised p-4">
+      <label class="grid gap-1 text-small">
+        <span class="font-medium">From</span>
+        <select name="source" class="field min-h-11 w-44">
+          {% for key, label in systems.items() %}<option value="{{ key }}"{% if key == source %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="grid gap-1 text-small">
+        <span class="font-medium">To</span>
+        <select name="target" class="field min-h-11 w-44">
+          {% for key, label in systems.items() %}<option value="{{ key }}"{% if key == target %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary ml-auto" data-submit>{% include "icons/play.svg" %} Convert</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="result-heading" aria-live="polite" class="grid min-w-0 content-start gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="result-heading" class="font-mono text-small font-medium">converted pipeline</h2>
+    </div>
+    <div id="result">
+      {% include "_ci_result.html" %}
+    </div>
+  </section>
+</form>
+{% endblock %}

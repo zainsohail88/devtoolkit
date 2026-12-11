@@ -19,7 +19,7 @@ from conversions import ConverterService
 from error_pages import form_error, http_error
 from log_config import configure_logging
 from middleware import limits_and_headers
-from routes import cfn, compose, home, yaml_check
+from routes import cfn, ci, compose, home, yaml_check
 from settings import (
     API_AUTH_DEFAULT,
     API_AUTH_VARIABLE,
@@ -70,6 +70,7 @@ def create_app(api: ApiClient | None = None) -> FastAPI:
     app.include_router(home.router)
     app.include_router(compose.router)
     app.include_router(cfn.router)
+    app.include_router(ci.router)
     app.include_router(yaml_check.router)
     return app
 
