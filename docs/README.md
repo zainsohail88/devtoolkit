@@ -7,6 +7,7 @@ The [main README](../README.md) has the quick start. The pages below cover the r
 - [API reference](reference/api.md): endpoints, request and response formats, errors and input limits
 - [Conversion rules](reference/conversion-rules.md): how each Docker Compose field maps to Kubernetes
 - [CloudFormation to Terraform](reference/cloudformation-to-terraform.md): how CloudFormation, AWS SAM and AWS CDK templates convert to Terraform
+- [CI converter](reference/ci-converter.md): how pipelines convert between GitHub Actions, GitLab CI, CircleCI, Jenkins and Azure Pipelines
 
 ## How it is built
 
