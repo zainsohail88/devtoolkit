@@ -24,7 +24,14 @@ from converters.ci.graph import levels
 from converters.ci.matrix import axes_of
 from converters.ci.models import Job, Pipeline, Step, Triggers
 from converters.ci.notes import Notes
-from converters.ci.tokens import TokenStyle, readable, references, token, token_kinds
+from converters.ci.tokens import (
+    TokenStyle,
+    readable,
+    references,
+    token,
+    token_kinds,
+    without_own_secrets,
+)
 from converters.ci.values import variable_name
 
 SHELL = TokenStyle(
@@ -293,8 +300,9 @@ class JenkinsRenderer:
         if step.working_directory:
             self.open(f"dir({field_string(step.working_directory)})")
             opened += 1
-        if step.env:
-            pairs = ", ".join(field_string(f"{key}={value}") for key, value in step.env.items())
+        env = without_own_secrets(step.env)
+        if env:
+            pairs = ", ".join(field_string(f"{key}={value}") for key, value in env.items())
             self.open(f"withEnv([{pairs}])")
             opened += 1
         if step.shell == "python":
