@@ -85,7 +85,7 @@ Azure runs a multi-line script to the end even when a line fails. The converted 
 | Run number | `github.run_number` | `CI_PIPELINE_IID` | `CIRCLE_BUILD_NUM` | `BUILD_NUMBER` | `Build.BuildId` |
 | Workspace | `github.workspace` | `CI_PROJECT_DIR` | `CIRCLE_WORKING_DIRECTORY` | `WORKSPACE` | `Build.SourcesDirectory` |
 
-On GitHub Actions a variable the config reads but does not set becomes a repository variable, `${{ vars.X }}`, and a note lists those variables.
+On GitHub Actions a variable the config reads but does not set becomes a repository variable (`${{ vars.X }}`). A note lists those variables.
 
 Windows shells read references in their own form. On a Windows runner GitLab CI scripts use `$env:X`. Jenkins `pwsh` and `powershell` steps use `$env:X` and `bat` steps use `%X%`. A Jenkins step without a shell on a Windows agent becomes `pwsh`, as GitHub Actions runs it, with a note.
 
