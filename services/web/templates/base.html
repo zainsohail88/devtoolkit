@@ -11,13 +11,13 @@
 </head>
 <body class="min-h-screen bg-surface font-sans text-step-0 text-ink" data-wash="{% block wash %}page{% endblock %}">
   <a href="#main" class="skip-link">Skip to content</a>
-  <header class="mx-auto max-w-measure-wide px-4 pt-6">
+  <header class="sticky top-0 z-10 mx-auto max-w-measure-wide px-4 pt-4">
     <nav aria-label="Main" class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-glass px-4 py-2 shadow-raised backdrop-blur-md sm:px-6">
       <a href="/" class="group mr-4 inline-flex min-h-11 items-center gap-3 font-display text-step-1 font-semibold">
         <span class="mark group-hover:-rotate-6" aria-hidden="true">DT</span>
         DevToolkit
       </a>
-      <div class="order-last -mx-2 flex w-full gap-1 overflow-x-auto pb-1 lg:order-none lg:mx-0 lg:w-auto lg:pb-0">
+      <div class="order-last -mx-1 flex w-full gap-1 overflow-x-auto p-1 lg:order-none lg:mx-0 lg:w-auto lg:overflow-visible">
         <a href="/compose-to-k8s" class="nav-link"{% if request.url.path == '/compose-to-k8s' %} aria-current="page"{% endif %}>Compose → Kubernetes</a>
         <a href="/cfn-to-terraform" class="nav-link"{% if request.url.path == '/cfn-to-terraform' %} aria-current="page"{% endif %}>CloudFormation → Terraform</a>
         <a href="/validate-yaml" class="nav-link"{% if request.url.path == '/validate-yaml' %} aria-current="page"{% endif %}>YAML check</a>
