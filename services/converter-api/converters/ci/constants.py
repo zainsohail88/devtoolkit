@@ -182,3 +182,9 @@ GLOB_TO_REGEX = re.compile(r"[.^$+?(){}\[\]|\\]")
 JOB_ID_INVALID = re.compile(r"[^a-z0-9_-]+")
 VARIABLE_NAME_INVALID = re.compile(r"[^A-Za-z0-9_]")
 VARIABLE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+# Targets that run always and failure steps after the other steps of a job (GitLab CI in
+# after_script, Jenkins in post), whatever their place in the source.
+MOVES_FINAL_STEPS = (GITLAB, JENKINS)
+# How a note names when a step runs.
+WHEN_TEXT = {ALWAYS: "always", FAILURE: "on failure"}

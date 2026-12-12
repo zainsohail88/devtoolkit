@@ -64,6 +64,8 @@ Each label and runner tag the converter writes gets a note, since it depends on 
 | Run always | `if: always()` | `after_script` | `when: always` | `post { always { } }` | `condition: always()` |
 | Run on failure | `if: failure()` | `after_script` that checks `CI_JOB_STATUS` | `when: on_fail` | `post { failure { } }` | `condition: failed()` |
 
+GitLab CI and Jenkins run always and failure steps after the other steps of the job. When such a step comes before other steps in the source, a note says so. A Jenkins stage gets one `post` section that holds both blocks. Azure `succeededOrFailed()` becomes always, with a note that the step then also runs after a cancel. A GitLab job with `when: on_failure` converts without that condition and gets a note.
+
 A setup step turns into the official image of the tool only when the job has no image. Otherwise it is left out with a note. A `20.x` version becomes the image tag `20`.
 
 Cache keys keep their prefix and the files they hash. GitLab hashes at most two files. Azure caches one path per task and publishes one path per artifact task, so the rest are noted.
@@ -83,6 +85,8 @@ Azure runs a multi-line script to the end even when a line fails. The converted 
 | Run number | `github.run_number` | `CI_PIPELINE_IID` | `CIRCLE_BUILD_NUM` | `BUILD_NUMBER` | `Build.BuildId` |
 | Workspace | `github.workspace` | `CI_PROJECT_DIR` | `CIRCLE_WORKING_DIRECTORY` | `WORKSPACE` | `Build.SourcesDirectory` |
 
+On GitHub Actions a variable the config reads but does not set becomes a repository variable, `${{ vars.X }}`, and a note lists those variables.
+
 Windows shells read references in their own form. On a Windows runner GitLab CI scripts use `$env:X`. Jenkins `pwsh` and `powershell` steps use `$env:X` and `bat` steps use `%X%`. A Jenkins step without a shell on a Windows agent becomes `pwsh`, as GitHub Actions runs it, with a note.
 
 The notes list every secret the target needs, with where to add it. CircleCI does not expand references in environment values, so such a value is left out with a note. Variable names with characters a shell does not allow (`node-version`) become `node_version`. Other expressions stay as written and get a note.
@@ -93,7 +97,7 @@ The notes list every secret the target needs, with where to add it. CircleCI doe
 |----------------|-----------|----------|---------|-----------------|
 | `strategy.matrix` axes or `include` alone | `parallel.matrix` | Workflow `matrix.parameters`, `exclude` | `matrix { axes { } excludes { } }` | `strategy.matrix`, one entry per combination |
 
-A list of combinations converts to axes plus exclusions where the target needs axes. Azure matrices that hold every combination of their values read back as axes. A GitHub matrix with both axes and `include` or `exclude` keeps the axes and notes the rest.
+The stage inside a Jenkins matrix is named `<job> cell`, since stage names must be unique. A list of combinations converts to axes plus exclusions where the target needs axes. Azure matrices that hold every combination of their values read back as axes. A GitHub matrix with both axes and `include` or `exclude` keeps the axes and notes the rest.
 
 ## Triggers and conditions
 

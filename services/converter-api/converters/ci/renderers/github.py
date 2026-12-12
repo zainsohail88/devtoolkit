@@ -23,6 +23,7 @@ from converters.ci.constants import (
     SETUP,
     SETUP_TOOLS,
     UPLOAD,
+    VAR,
 )
 from converters.ci.models import Job, Pipeline, Step, Triggers
 from converters.ci.notes import Notes
@@ -51,6 +52,8 @@ class GithubRenderer:
         known = set(pipeline.env)
         for job in pipeline.jobs:
             known.update(job.env)
+            for step in job.steps:
+                known.update(step.env)
         self.style = TokenStyle(
             {
                 "var": "${{ env.{name} }}",
@@ -76,6 +79,12 @@ class GithubRenderer:
         if pipeline.env:
             document["env"] = self.env(pipeline.env)
         document["jobs"] = {job.id: self.job(job) for job in pipeline.jobs}
+        undefined = [name for name in references(pipeline, VAR) if name not in known]
+        if undefined:
+            self.notes.add(
+                "The config reads variables it does not set, so they became repository "
+                f"variables (vars): {', '.join(undefined)}. Add them in the repository settings."
+            )
         secrets = references(pipeline, CREDENTIAL)
         if secrets:
             self.notes.add(f"Add these secrets to the repository settings: {', '.join(secrets)}.")

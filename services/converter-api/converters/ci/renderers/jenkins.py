@@ -245,7 +245,8 @@ class JenkinsRenderer:
                 self.close()
             self.close()
         self.open("stages")
-        self.open(f"stage({single_quoted(job.title)})")
+        # Stage names must be unique, so the stage inside the matrix gets its own.
+        self.open(f"stage({single_quoted(job.title + ' cell')})")
         self.body(job)
         self.close()
         self.close()
@@ -268,15 +269,21 @@ class JenkinsRenderer:
         if job.allow_failure:
             self.close()
         self.close()
-        for when, block in ((ALWAYS, "always"), (FAILURE, "failure")):
-            steps = [step for step in job.steps if step.when == when]
-            if steps:
-                self.open("post")
-                self.open(block)
-                for step in steps:
-                    self.step(job, step)
-                self.close()
-                self.close()
+        # A stage takes one post section, so always and failure share it.
+        blocks = [
+            (block, [step for step in job.steps if step.when == when])
+            for when, block in ((ALWAYS, "always"), (FAILURE, "failure"))
+        ]
+        blocks = [(block, steps) for block, steps in blocks if steps]
+        if not blocks:
+            return
+        self.open("post")
+        for block, steps in blocks:
+            self.open(block)
+            for step in steps:
+                self.step(job, step)
+            self.close()
+        self.close()
 
     def script(self, command: str) -> str:
         """A shell script as a Groovy string. A script of several lines starts on its own

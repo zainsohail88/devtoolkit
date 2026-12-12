@@ -6,6 +6,7 @@ from __future__ import annotations
 import textwrap
 from typing import Any
 
+from converters.ci.adapt import first_line
 from converters.ci.constants import (
     AZURE,
     CIRCLECI,
@@ -14,7 +15,9 @@ from converters.ci.constants import (
     GITLAB,
     JENKINS,
     LABELS,
+    MOVES_FINAL_STEPS,
     SYSTEMS,
+    WHEN_TEXT,
 )
 from converters.ci.errors import CiError
 from converters.ci.graph import levels
@@ -54,6 +57,22 @@ def normalize(pipeline: Pipeline) -> None:
             step.command = textwrap.dedent(step.command).strip()
 
 
+def note_moved_steps(pipeline: Pipeline, target: str, notes: Notes) -> None:
+    """Note each always or failure step that comes before other steps, for a target that runs
+    those steps after the rest of the job."""
+    if target not in MOVES_FINAL_STEPS:
+        return
+    for job in pipeline.jobs:
+        for index, step in enumerate(job.steps):
+            later = job.steps[index + 1 :]
+            if step.when and any(not other.when for other in later):
+                notes.add(
+                    f"Job '{job.title}' runs '{first_line(step.command) or step.kind}' "
+                    f"{WHEN_TEXT[step.when]} before other steps. {LABELS[target]} runs it after "
+                    "them: check the order."
+                )
+
+
 def convert_pipeline(source_text: str, source: str, target: str) -> dict[str, Any]:
     """Convert `source_text`, a config of the system `source`, to the system `target`.
 
@@ -71,6 +90,7 @@ def convert_pipeline(source_text: str, source: str, target: str) -> dict[str, An
         raise CiError(f"The {LABELS[source]} config has no job that converts.")
     levels(pipeline.jobs)
     normalize(pipeline)
+    note_moved_steps(pipeline, target, notes)
     content = RENDERERS[target](notes).render(pipeline)
     return {
         "source": source,

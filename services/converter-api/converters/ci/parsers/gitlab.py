@@ -297,6 +297,11 @@ class GitlabParser:
                 f"Job '{job.title}' waits for a manual start, which did not convert. "
                 "It now starts on its own."
             )
+        elif when == "on_failure":
+            self.notes.add(
+                f"Job '{job.title}' runs only when an earlier job fails (when: on_failure). "
+                "The converted job runs when they succeed: add a failure condition by hand."
+            )
         elif when and when != "on_success":
             self.notes.add(f"Job '{job.title}' sets when: {when}, which was left out.")
         rules = as_list(body.get("rules"))

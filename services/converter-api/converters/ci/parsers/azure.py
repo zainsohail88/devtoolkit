@@ -437,9 +437,14 @@ class AzureParser:
         """always, failure or nothing, from the condition of a step."""
         if not condition:
             return ""
+        label = f"Step '{name}'" if name else "A step"
+        if condition == "succeededOrFailed()":
+            self.notes.add(
+                f"{label} of job '{job.title}' has the condition succeededOrFailed(). It "
+                "became always, so the step also runs after the run is cancelled."
+            )
         if condition in STEP_CONDITIONS:
             return STEP_CONDITIONS[condition]
-        label = f"Step '{name}'" if name else "A step"
         self.notes.add(
             f"{label} of job '{job.title}' has the condition '{condition}', which did not "
             "convert. The step now runs every time."
