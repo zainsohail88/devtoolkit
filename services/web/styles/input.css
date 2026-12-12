@@ -5,14 +5,58 @@
  * Tailwind's own palette, radii, fonts, shadows and text sizes are removed below, so a class
  * such as bg-slate-50 produces no CSS: a raw value cannot sneak into a template.
  *
- * Direction: violet on graphite. Dark graphite surfaces are the primary theme, a light
- * theme follows the system preference, and the toggle overrides either.
+ * Direction: the Zain Baloch design system (zainbaloch.com), tuned for a tool. Teal accent on
+ * cool grey, a soft three-colour wash at the top, raised surfaces, gradient card edges,
+ * Bricolage Grotesque headings, IBM Plex text and mono labels. The light theme follows the
+ * system preference, a dark theme follows it too and the toggle overrides either.
  *
  * Compiled by the Dockerfile (css stage) or `make css` into static/app.css.
  */
 @import "tailwindcss" source(none);
 @source "../templates";
 @source "./static-classes.txt";
+
+/* Self-hosted fonts, Latin only. Licences sit next to the files in static/fonts. The CSS asks
+   for these by plain URL, which /static/ caches for a year, so each file name carries a hash
+   of its content: a changed font gets a new name. */
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-latin-400-normal.3b646991.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-latin-600-normal.8960851d.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-mono-latin-400-normal.08949f72.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/ibm-plex-mono-latin-500-normal.01d28544.woff2") format("woff2");
+}
+/* Bricolage Grotesque cut to weights 600 to 700 and the characters the headings use, arrows
+   included, the same file zainbaloch.com serves. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("fonts/bricolage-grotesque-display.a5336d46.woff2") format("woff2-variations");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+20AC, U+2122, U+2190-2193;
+}
 
 @theme {
   --color-*: initial;
@@ -24,72 +68,84 @@
   /* light theme values (the dark values are below, in the two dark blocks) */
 
   /* surfaces */
-  --color-surface: #f5f4f9;          /* page background */
-  --color-surface-raised: #ffffff;   /* cards, panels, header, fields */
-  --color-surface-sunken: #ebe9f3;   /* editors, code */
-  --color-glass: rgb(255 255 255 / 0.72); /* translucent header and cards over the glow */
+  --color-surface: #eef1f5;          /* page background */
+  --color-surface-raised: #f4f6f9;   /* cards, panels, header, fields */
+  --color-surface-sunken: #e4e8ee;   /* editors, code, footer */
+  --color-glass: rgb(244 246 249 / 0.82); /* the header over the wash */
 
   /* text */
-  --color-ink: #1b1a24;
-  --color-ink-muted: #5b5970;        /* secondary text: 5.9:1 on the page */
+  --color-ink: #131a21;
+  --color-ink-muted: #56626e;        /* secondary text: 5.4:1 on the page */
 
   /* lines */
-  --color-divider: #dcd9e8;          /* decorative: card edges, rules */
-  --color-hairline: #8a8798;         /* interface borders (fields, buttons): 3:1 on both surfaces */
+  --color-divider: #d3dae2;          /* decorative: rules, table rows */
+  --color-hairline: #808c98;         /* interface borders (fields, buttons): 3:1 on both surfaces */
 
-  /* accent: violet, the one colour that means "act here" */
-  --color-accent: #6d28d9;
-  --color-accent-strong: #5b21b6;    /* hover */
-  --color-accent-glow: rgb(124 58 237 / 0.18); /* background glow behind the hero */
+  /* accent: teal, the one colour that means "act here" */
+  --color-accent: #0a7a68;
+  --color-accent-strong: #076355;    /* hover */
   --color-on-accent: #ffffff;
-  --color-accent-soft: #ede9fe;
-  --color-ink-on-accent-soft: #4c1d95;
+  --color-accent-soft: #d6efe9;
+  --color-ink-on-accent-soft: #076355;
   --color-focus: var(--color-accent);
 
+  /* the three wash colours and the deeper card edges drawn from them */
+  --color-glow-1: #5ed9c3;
+  --color-glow-2: #8f8cf2;
+  --color-glow-3: #f7b27a;
+  --color-edge-1: #189180;
+  --color-edge-2: #5b56cc;
+  --color-edge-3: #cf7f2e;
+
   /* two signals: errors and success, nothing else */
-  --color-danger: #c0261f;
-  --color-danger-soft: #fde8e7;
+  --color-danger: #b42318;
+  --color-danger-soft: #fbe4e1;
   --color-ink-on-danger-soft: #8f1b16;
   --color-success: #15803d;
-  --color-success-soft: #dcfce7;
+  --color-success-soft: #dcf5e4;
   --color-ink-on-success-soft: #14532d;
 
   /* YAML syntax colours in the editors, all >= 4.5:1 on the sunken surface */
-  --color-syntax-key: #6d28d9;
-  --color-syntax-string: #0f766e;
-  --color-syntax-number: #92400e;
-  --color-syntax-bool: #be185d;
-  --color-syntax-comment: #5f6572;
-  --color-syntax-punct: #5b5970;
+  --color-syntax-key: #08695a;
+  --color-syntax-string: #4b46b8;
+  --color-syntax-number: #8f4a06;
+  --color-syntax-bool: #a3165a;
+  --color-syntax-comment: #56626e;
+  --color-syntax-punct: #56626e;
 
-  /* type: system fonts only, zero bytes downloaded */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  /* type: Bricolage Grotesque headings, IBM Plex body and code, as on zainbaloch.com */
+  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* type scale: fluid between a floor and a ceiling */
-  --text-small: 0.875rem;
-  --text-small--line-height: 1.25rem;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.4rem;
   --text-step-0: 1rem;
-  --text-step-0--line-height: 1.5rem;
-  --text-step-1: clamp(1.1rem, 0.3vw + 1rem, 1.25rem);
-  --text-step-1--line-height: 1.4;
-  --text-step-2: clamp(1.4rem, 1vw + 1.1rem, 1.9rem);
-  --text-step-2--line-height: 1.25;
-  --text-step-3: clamp(2rem, 3vw + 1.2rem, 3.25rem);
-  --text-step-3--line-height: 1.1;
+  --text-step-0--line-height: 1.6rem;
+  --text-step-1: clamp(1.15rem, 0.3vw + 1.05rem, 1.3rem);
+  --text-step-1--line-height: 1.3;
+  --text-step-2: clamp(1.75rem, 1.6vw + 1.2rem, 2.4rem);
+  --text-step-2--line-height: 1.1;
+  --text-step-3: clamp(2.6rem, 5vw + 1.2rem, 4.5rem);
+  --text-step-3--line-height: 0.98;
 
   /* measure: prose line length, and the layout width */
   --container-measure: 70ch;
   --container-measure-wide: 1200px;
 
-  /* radius: soft but not round */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  /* radius: rounder than most tools, the same family as zainbaloch.com */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
   --radius-full: 999px;
 
-  /* one shadow, for raised cards */
-  --shadow-card: 0 1px 2px rgb(16 12 36 / 0.06), 0 8px 24px -12px rgb(16 12 36 / 0.18);
+  /* raised surfaces lift off the page, sunken ones (editors, footer) press into it */
+  --shadow-card: 0 6px 14px -8px rgb(19 26 33 / 0.22), 0 1px 3px -1px rgb(19 26 33 / 0.08);
+  --shadow-raised: 0 12px 28px -12px rgb(19 26 33 / 0.26), 0 2px 6px -2px rgb(19 26 33 / 0.1);
+  --shadow-inset: inset 0 2px 6px rgb(19 26 33 / 0.12);
 
   /* spacing keeps Tailwind's 4px base: 1=4px 2=8px 3=12px 4=16px 6=24px 8=32px 12=48px 16=64px.
      Use those eight steps and nothing in between. */
@@ -100,64 +156,78 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-surface: #121418;
-    --color-surface-raised: #1a1d23;
-    --color-surface-sunken: #0d0f12;
-    --color-glass: rgb(26 29 35 / 0.72);
-    --color-ink: #e8e9ee;
-    --color-ink-muted: #9ea3b0;
-    --color-divider: #272b33;
-    --color-hairline: #646a78;
-    --color-accent: #a78bfa;
-    --color-accent-strong: #c4b5fd;
-    --color-accent-glow: rgb(139 92 246 / 0.22);
-    --color-on-accent: #1a0b3d;
-    --color-accent-soft: #2a2250;
-    --color-ink-on-accent-soft: #d6c9ff;
+    --color-surface: #121920;
+    --color-surface-raised: #18212a;
+    --color-surface-sunken: #0c1117;
+    --color-glass: rgb(24 33 42 / 0.82);
+    --color-ink: #e9edf1;
+    --color-ink-muted: #98a4b0;
+    --color-divider: #28323d;
+    --color-hairline: #5f6d7a;
+    --color-accent: #4fd1b8;
+    --color-accent-strong: #84e2d0;
+    --color-on-accent: #0c1117;
+    --color-accent-soft: #143a33;
+    --color-ink-on-accent-soft: #7fe0cc;
+    --color-glow-1: #1f8f7a;
+    --color-glow-2: #4f46c9;
+    --color-glow-3: #b8641c;
+    --color-edge-1: #1f8f7a;
+    --color-edge-2: #4f46c9;
+    --color-edge-3: #b8641c;
     --color-danger: #ff8a80;
     --color-danger-soft: #3a1512;
     --color-ink-on-danger-soft: #ffb4ab;
     --color-success: #6fd392;
     --color-success-soft: #0f2e1b;
     --color-ink-on-success-soft: #9fe6b8;
-    --color-syntax-key: #c4b5fd;
-    --color-syntax-string: #6ee7b7;
-    --color-syntax-number: #fcd34d;
+    --color-syntax-key: #4fd1b8;
+    --color-syntax-string: #b9b6ff;
+    --color-syntax-number: #f0a954;
     --color-syntax-bool: #f9a8d4;
-    --color-syntax-comment: #8b93a7;
-    --color-syntax-punct: #9ea3b0;
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --color-syntax-comment: #8b98a5;
+    --color-syntax-punct: #98a4b0;
+    --shadow-card: -4px -4px 10px #1f2a35, 4px 4px 10px #060a0e;
+    --shadow-raised: -8px -8px 20px #1f2a35, 8px 8px 20px #060a0e;
+    --shadow-inset: inset -4px -4px 10px #1f2a35, inset 4px 4px 10px #060a0e;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-surface: #121418;
-  --color-surface-raised: #1a1d23;
-  --color-surface-sunken: #0d0f12;
-  --color-glass: rgb(26 29 35 / 0.72);
-  --color-ink: #e8e9ee;
-  --color-ink-muted: #9ea3b0;
-  --color-divider: #272b33;
-  --color-hairline: #646a78;
-  --color-accent: #a78bfa;
-  --color-accent-strong: #c4b5fd;
-  --color-accent-glow: rgb(139 92 246 / 0.22);
-  --color-on-accent: #1a0b3d;
-  --color-accent-soft: #2a2250;
-  --color-ink-on-accent-soft: #d6c9ff;
+  --color-surface: #121920;
+  --color-surface-raised: #18212a;
+  --color-surface-sunken: #0c1117;
+  --color-glass: rgb(24 33 42 / 0.82);
+  --color-ink: #e9edf1;
+  --color-ink-muted: #98a4b0;
+  --color-divider: #28323d;
+  --color-hairline: #5f6d7a;
+  --color-accent: #4fd1b8;
+  --color-accent-strong: #84e2d0;
+  --color-on-accent: #0c1117;
+  --color-accent-soft: #143a33;
+  --color-ink-on-accent-soft: #7fe0cc;
+  --color-glow-1: #1f8f7a;
+  --color-glow-2: #4f46c9;
+  --color-glow-3: #b8641c;
+  --color-edge-1: #1f8f7a;
+  --color-edge-2: #4f46c9;
+  --color-edge-3: #b8641c;
   --color-danger: #ff8a80;
   --color-danger-soft: #3a1512;
   --color-ink-on-danger-soft: #ffb4ab;
   --color-success: #6fd392;
   --color-success-soft: #0f2e1b;
   --color-ink-on-success-soft: #9fe6b8;
-  --color-syntax-key: #c4b5fd;
-  --color-syntax-string: #6ee7b7;
-  --color-syntax-number: #fcd34d;
+  --color-syntax-key: #4fd1b8;
+  --color-syntax-string: #b9b6ff;
+  --color-syntax-number: #f0a954;
   --color-syntax-bool: #f9a8d4;
-  --color-syntax-comment: #8b93a7;
-  --color-syntax-punct: #9ea3b0;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --color-syntax-comment: #8b98a5;
+  --color-syntax-punct: #98a4b0;
+  --shadow-card: -4px -4px 10px #1f2a35, 4px 4px 10px #060a0e;
+  --shadow-raised: -8px -8px 20px #1f2a35, 8px 8px 20px #060a0e;
+  --shadow-inset: inset -4px -4px 10px #1f2a35, inset 4px 4px 10px #060a0e;
 }
 
 @layer base {
@@ -165,9 +235,44 @@
     color-scheme: light;
   }
   body {
-    /* A soft violet glow at the top, so the page is not a flat grey slab. */
-    background-image: radial-gradient(60rem 24rem at 50% -8rem, var(--color-accent-glow), transparent 70%);
-    background-repeat: no-repeat;
+    position: relative;
+    isolation: isolate;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* The three-colour wash behind the top of the page. Tool pages get a quieter one than the
+     home page, so the editors stay the focus. */
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: -1;
+    height: 26rem;
+    opacity: 0.35;
+    background: linear-gradient(120deg, var(--color-glow-1), var(--color-glow-2) 50%, var(--color-glow-3));
+    -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+    mask-image: linear-gradient(to bottom, #000 35%, transparent);
+    pointer-events: none;
+  }
+  body[data-wash="hero"]::before {
+    height: 40rem;
+    opacity: 0.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Checkboxes and radio buttons take the accent, in both themes. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-accent);
   }
   /* Visible focus everywhere, never removed without a replacement. */
   :focus-visible {
@@ -191,29 +296,76 @@
 
 /* One component per concept. Variants are modifier classes, not new components. */
 @layer components {
+  /* Small uppercase mono text above a heading or beside a value. */
+  .label {
+    @apply font-mono text-label font-medium uppercase;
+    letter-spacing: 0.08em;
+  }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 text-step-0 font-medium transition-colors;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 text-small font-semibold transition-[color,background-color,box-shadow];
   }
   .btn-primary {
-    @apply border-accent bg-accent text-on-accent hover:border-accent-strong hover:bg-accent-strong;
+    @apply border-transparent bg-accent text-on-accent shadow-card hover:bg-accent-strong hover:shadow-raised;
   }
   .btn-secondary {
-    @apply border-hairline bg-surface-raised text-ink hover:bg-surface-sunken;
+    @apply border-hairline bg-surface-raised text-ink shadow-card hover:text-accent hover:shadow-inset;
   }
   .btn-ghost {
-    @apply border-transparent bg-transparent text-ink-muted hover:bg-accent-soft hover:text-ink;
+    @apply border-transparent bg-transparent text-ink-muted hover:bg-accent-soft hover:text-ink-on-accent-soft;
   }
   .btn-sm {
-    @apply min-h-9 px-3 text-small;
+    @apply min-h-9 px-4;
   }
+  /* A round icon button, for the theme toggle and the GitHub link. */
+  .btn-icon {
+    @apply size-11 px-0;
+  }
+  /* A raised surface that holds a group of controls or a result. */
+  .panel {
+    @apply rounded-lg bg-surface-raised p-4 shadow-card sm:p-6;
+  }
+  /* A card is a panel with a gradient edge. Neighbours take different colour pairs, so a row
+     of cards does not read as one repeated outline. Hovering a linked card runs the colours
+     around the edge. */
   .card {
-    @apply block rounded-lg border border-divider bg-surface-raised p-6 shadow-card transition-colors;
+    @apply relative block rounded-lg bg-surface-raised p-6 shadow-card transition-shadow;
+    --edge: linear-gradient(135deg, var(--color-edge-1), var(--color-edge-2));
+  }
+  .card:nth-child(3n + 2) {
+    --edge: linear-gradient(135deg, var(--color-edge-2), var(--color-edge-3));
+  }
+  .card:nth-child(3n) {
+    --edge: linear-gradient(135deg, var(--color-edge-3), var(--color-edge-1));
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background: var(--edge);
+    opacity: 0.7;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
   }
   a.card:hover {
-    @apply border-accent;
+    @apply shadow-raised;
+  }
+  a.card:hover::after {
+    opacity: 1;
+    background: linear-gradient(135deg, var(--color-edge-1), var(--color-edge-2), var(--color-edge-3), var(--color-edge-1), var(--color-edge-2), var(--color-edge-3), var(--color-edge-1));
+    background-size: 200% 200%;
+    animation: edge-flow 2.4s linear infinite;
+  }
+  /* Where a result will appear. */
+  .placeholder {
+    @apply grid min-h-72 place-items-center rounded-lg border border-dashed border-hairline p-6 text-center text-small text-ink-muted;
   }
   .field {
-    @apply w-full rounded-md border border-hairline bg-surface-raised px-3 py-2 text-step-0 text-ink;
+    @apply w-full rounded-sm border border-hairline bg-surface-raised px-3 py-2 text-step-0 text-ink;
   }
   input.field {
     @apply min-h-11;
@@ -228,7 +380,10 @@
     @apply border-success bg-success-soft text-ink-on-success-soft;
   }
   .code {
-    @apply overflow-x-auto rounded-md border border-divider bg-surface-sunken p-4 font-mono text-small;
+    @apply overflow-x-auto rounded-md bg-surface-sunken p-4 font-mono text-small shadow-inset;
+  }
+  .kbd {
+    @apply rounded-sm border border-hairline bg-surface-raised px-1.5 font-mono text-label;
   }
   .tag {
     @apply inline-flex items-center gap-1 rounded-full bg-accent-soft px-3 py-1 text-small font-medium text-ink-on-accent-soft;
@@ -242,14 +397,19 @@
     @apply bg-danger-soft text-ink-on-danger-soft;
   }
   .nav-link {
-    @apply inline-flex min-h-11 items-center gap-2 text-small text-ink-muted hover:text-ink;
+    @apply inline-flex min-h-11 flex-none items-center gap-2 whitespace-nowrap rounded-full px-4 text-small text-ink-muted transition-colors hover:text-ink;
   }
+  /* The current page carries a tint of the three edge colours, as on zainbaloch.com. */
   .nav-link[aria-current="page"] {
-    @apply text-ink;
+    @apply text-ink-on-accent-soft;
+    background-image: linear-gradient(135deg,
+      color-mix(in srgb, var(--color-edge-1) 26%, transparent),
+      color-mix(in srgb, var(--color-edge-2) 26%, transparent),
+      color-mix(in srgb, var(--color-edge-3) 26%, transparent));
   }
   /* The result's file tree: one button per file, the open one highlighted. */
   .file-tab {
-    @apply flex w-full min-h-11 items-center gap-2 rounded-md px-3 text-left font-mono text-small text-ink-muted hover:bg-accent-soft hover:text-ink;
+    @apply flex w-full min-h-11 items-center gap-2 rounded-full px-3 text-left font-mono text-small text-ink-muted hover:bg-accent-soft hover:text-ink;
   }
   .file-tab[aria-selected="true"] {
     @apply bg-accent-soft text-ink-on-accent-soft;
@@ -259,17 +419,33 @@
     @apply min-h-72 rounded-md;
   }
   .editor .cm-editor {
-    @apply h-full min-h-72;
+    @apply h-full min-h-72 overflow-hidden shadow-inset;
   }
   .editor[data-dragover="true"] .cm-editor {
     @apply border-accent;
   }
+  /* The monogram in the header: a gradient tile in the three wash colours. */
+  .mark {
+    @apply inline-flex size-9 items-center justify-center rounded-sm font-display text-step-0 font-bold shadow-card transition-transform;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--color-edge-1), var(--color-edge-2) 55%, var(--color-edge-3));
+    letter-spacing: -0.03em;
+  }
   /* Keyboard users: first Tab lands here and jumps past the header. */
   .skip-link {
-    @apply absolute left-2 z-10 inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-medium text-on-accent;
+    @apply absolute left-2 z-10 inline-flex min-h-11 items-center rounded-full bg-accent px-4 font-medium text-on-accent;
     top: -100vh;
   }
   .skip-link:focus {
     top: calc(var(--spacing) * 2);
+  }
+}
+
+@keyframes edge-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
   }
 }

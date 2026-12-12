@@ -4,8 +4,9 @@
 {% block content %}
 <div class="flex flex-wrap items-end justify-between gap-4">
   <div>
-    <h1 class="text-step-2 font-semibold">CloudFormation → Terraform</h1>
-    <p class="mt-1 max-w-measure text-ink-muted">Paste a CloudFormation, AWS SAM or CDK template in JSON or YAML to get Terraform. References turn into Terraform expressions, SAM resources expand the way SAM deploys them and anything that needs your judgement is listed under the result.</p>
+    <p class="label text-ink-muted">Converter</p>
+    <h1 class="mt-3 text-step-2 font-bold">CloudFormation → Terraform</h1>
+    <p class="mt-3 max-w-measure text-ink-muted">Paste a CloudFormation, AWS SAM or CDK template in JSON or YAML to get Terraform. References turn into Terraform expressions, SAM resources expand the way SAM deploys them and anything that needs your judgement is listed under the result.</p>
   </div>
 </div>
 
@@ -26,9 +27,9 @@
     <div class="editor" data-editor data-placeholder="Resources:&#10;  Bucket:&#10;    Type: AWS::S3::Bucket">
       <textarea name="template" rows="18" spellcheck="false" aria-label="CloudFormation template" class="field font-mono text-small" data-editor-source>{{ template }}</textarea>
     </div>
-    <p class="text-small text-ink-muted">Drop a file onto the editor or press <kbd class="rounded-sm border border-hairline px-1 font-mono">Ctrl</kbd>+<kbd class="rounded-sm border border-hairline px-1 font-mono">Enter</kbd> to convert. Using CDK? Run <code class="font-mono">cdk synth</code> and paste <code class="font-mono">cdk.out/&lt;Stack&gt;.template.json</code>.</p>
+    <p class="text-small text-ink-muted">Drop a file onto the editor or press <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">Enter</kbd> to convert. Using CDK? Run <code class="font-mono">cdk synth</code> and paste <code class="font-mono">cdk.out/&lt;Stack&gt;.template.json</code>.</p>
 
-    <div class="grid gap-4 rounded-lg border border-divider bg-surface-raised p-4">
+    <div class="grid gap-4 panel">
       <div class="flex flex-wrap items-end gap-x-6 gap-y-4">
         <fieldset class="grid gap-1 text-small">
           <legend class="font-medium">Terraform provider</legend>
