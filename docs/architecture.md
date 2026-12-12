@@ -4,7 +4,7 @@
 
 | Service | What it does | Port | Reachable from |
 |---------|--------------|------|----------------|
-| `web` | Serves the pages (Docker Compose → Kubernetes, CloudFormation → Terraform, YAML validator). Calls `converter-api` from the server side. | 8080 | Users |
+| `web` | Serves the pages (Docker Compose → Kubernetes, CloudFormation → Terraform, CI converter, YAML validator). Calls `converter-api` from the server side. | 8080 | Users |
 | `converter-api` | Runs the conversions behind a JSON API | 8000 | `web` only |
 
 Only `web` calls `converter-api`. In the cluster, a [NetworkPolicy](../k8s/converter-api/networkpolicy.yaml) lets only `web` pods reach it. This way `web` is the one place that reads user input and renders pages. The API can change freely behind it.
@@ -40,13 +40,20 @@ services/
         convert.py        Converter: the files of one template
         pipeline.py       TemplateConverter: text in, files and notes out
         hcl.py            HCL rendering that matches terraform fmt
+      ci/                 CI pipelines between GitHub Actions, GitLab CI, CircleCI, Jenkins, Azure
+        models.py         The shared pipeline model and the Jenkinsfile syntax tree
+        parsers/          One parser per system, config text to the model
+        renderers/        One renderer per system, the model to config text
+        groovy.py         Reader for the declarative Jenkinsfile subset
+        tokens.py         Variable, secret, matrix and built-in references in each syntax
+        convert.py        convert_pipeline: parser of the source, renderer of the target
     tools/                Developer scripts, run as python -m tools.<name>: build_awscc_index,
                           convert_fixtures and validate_report (for validate-terraform.sh)
     tests/                pytest tests; fixtures/cfn/ holds the templates checked with Terraform
     Dockerfile            Multi-stage build, non-root user
   web/                    FastAPI and Jinja2 service: the pages
     main.py               create_app: wires routers, middleware and error handlers
-    routes/               One router per page: home, compose, cfn, yaml_check
+    routes/               One router per page: home, compose, cfn, ci, yaml_check
     conversions.py        ConverterService: form to converter-api call to page context
     inputs.py, models.py  Form reading and checks, form and outcome dataclasses
     settings.py           Paths, limits, accepted options, environment variable names

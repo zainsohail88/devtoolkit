@@ -1,0 +1,68 @@
+version: 2.1
+
+orbs:
+  slack: circleci/slack@4.13
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:20.11
+
+jobs:
+  install:
+    executor: node
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - deps-{{ checksum "package-lock.json" }}
+      - run:
+          name: Install
+          command: npm ci
+      - save_cache:
+          key: deps-{{ checksum "package-lock.json" }}
+          paths:
+            - node_modules
+  test:
+    docker:
+      - image: cimg/node:20.11
+      - image: redis:7
+    environment:
+      REDIS_URL: redis://localhost:6379
+    steps:
+      - checkout
+      - run: npm test
+      - store_artifacts:
+          path: coverage
+          destination: coverage
+      - run:
+          name: Report failure
+          command: echo "Build $CIRCLE_BUILD_NUM failed"
+          when: on_fail
+  deploy:
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - checkout
+      - run:
+          name: Deploy
+          command: |
+            ./deploy.sh
+            echo done
+      - slack/notify:
+          event: pass
+
+workflows:
+  build-test-deploy:
+    jobs:
+      - install
+      - test:
+          requires: [install]
+      - hold:
+          type: approval
+          requires: [test]
+      - deploy:
+          requires: [hold]
+          filters:
+            branches:
+              only: main

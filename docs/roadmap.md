@@ -12,9 +12,6 @@ gantt
     dateFormat YYYY-MM-DD
     axisFormat %b %Y
 
-    section Q1 2027
-    Two-way CI converter             :t1, 2027-02-15, 2027-03-31
-
     section Q2 2027
     K8s to Compose                   :t2, 2027-04-01, 2027-05-15
 
@@ -31,7 +28,6 @@ gantt
 
 | Feature | What it does | Why it is needed |
 |---------|--------------|------------------|
-| **Two-way CI converter** | Any direction between GitHub Actions, GitLab CI, CircleCI, Jenkins (declarative) and Azure Pipelines | Existing tools convert one way only, into GitHub Actions |
 | **Kubernetes → Docker Compose** | Deployments, Services, ConfigMaps → Compose services | Maintained tools convert only the other way, from Compose to Kubernetes |
 | **Compose / Kubernetes ↔ AWS ECS** | Both directions between Compose, Kubernetes and ECS task definitions | Existing tools are out of date or cover only part of Compose |
 | **nginx.conf → Gateway API** | `server`/`location`/`proxy_pass` → `Gateway` + `HTTPRoute` | Existing tools start from Kubernetes Ingress |
@@ -48,6 +44,7 @@ Each new converter works like the existing ones. It reports anything it converts
 
 - `converter-api` (FastAPI): Docker Compose to Kubernetes, YAML validation
 - **AWS → Terraform** ([#9](https://github.com/zainsohail88/devtoolkit/issues/9)): CloudFormation (JSON/YAML), AWS SAM and AWS CDK (`cdk synth` output) to Terraform, with hand-written `aws` provider mappings for 85 common types and the `awscc` provider for the rest; CI checks the output with `terraform validate`. See [CloudFormation to Terraform](reference/cloudformation-to-terraform.md)
+- **Two-way CI converter**: any direction between GitHub Actions, GitLab CI, CircleCI, Jenkins (declarative) and Azure Pipelines, through one shared pipeline model. Anything without an exact match is listed in the notes. See [CI converter](reference/ci-converter.md)
 - `web` (FastAPI + Jinja2 + Tailwind): a page per tool that calls the API from the server. Only `web` can reach the API
 - Plain Kubernetes manifests: probes, resource limits, non-root, restricted Pod Security, NetworkPolicy
 - CI: lint and house code rules, tests with a 95% coverage gate, Docker builds, manifest validation, Terraform validation, end-to-end on kind including the NetworkPolicy

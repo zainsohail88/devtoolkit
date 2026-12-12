@@ -34,10 +34,26 @@ STACK_NAME_RE = re.compile(r"^[A-Za-z][-A-Za-z0-9]{0,127}$")
 OUTPUTS = ("manifests", "helm")
 PROVIDERS = ("aws", "awscc")
 LAYOUTS = ("files", "single")
+CI_SYSTEMS = {
+    "github": "GitHub Actions",
+    "gitlab": "GitLab CI",
+    "circleci": "CircleCI",
+    "jenkins": "Jenkins",
+    "azure": "Azure Pipelines",
+}
+# The target picked for each source when the page loads an example.
+CI_DEFAULT_TARGETS = {
+    "github": "gitlab",
+    "gitlab": "github",
+    "circleci": "github",
+    "jenkins": "github",
+    "azure": "github",
+}
 
 # converter-api paths.
 COMPOSE_API_PATH = "/convert/compose-to-k8s/files"
 CFN_API_PATH = "/convert/cfn-to-terraform"
+CI_API_PATH = "/convert/ci"
 VALIDATE_API_PATH = "/validate/yaml"
 
 # How the page script asks for the result markup alone.
@@ -64,5 +80,7 @@ COMPOSE_PAGE = "compose_to_k8s.html"
 COMPOSE_RESULT = "_result.html"
 CFN_PAGE = "cfn_to_terraform.html"
 CFN_RESULT = "_terraform_result.html"
+CI_PAGE = "ci_convert.html"
+CI_RESULT = "_ci_result.html"
 YAML_PAGE = "validate_yaml.html"
 YAML_RESULT = "_validation.html"

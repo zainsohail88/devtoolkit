@@ -6,6 +6,7 @@ from fastapi import UploadFile
 
 from errors import InputError
 from messages import (
+    BAD_CI_SYSTEM,
     BAD_LAYOUT,
     BAD_NAMESPACE,
     BAD_OUTPUT,
@@ -13,11 +14,13 @@ from messages import (
     BAD_STACK_NAME,
     EMPTY_YAML,
     NOT_UTF8,
+    SAME_CI_SYSTEM,
     TOO_LONG,
 )
-from models import CfnForm, ComposeForm
+from models import CfnForm, CiForm, ComposeForm
 from settings import (
     BYTES_PER_CHAR,
+    CI_SYSTEMS,
     LAYOUTS,
     MAX_INPUT_CHARS,
     NAMESPACE_RE,
@@ -63,3 +66,11 @@ def check_cfn(form: CfnForm) -> None:
         raise InputError(BAD_PROVIDER)
     if form.layout not in LAYOUTS:
         raise InputError(BAD_LAYOUT)
+
+
+def check_ci(form: CiForm) -> None:
+    """Raise InputError when the CI form names an unknown system or the same one twice."""
+    if form.source not in CI_SYSTEMS or form.target not in CI_SYSTEMS:
+        raise InputError(BAD_CI_SYSTEM)
+    if form.source == form.target:
+        raise InputError(SAME_CI_SYSTEM)

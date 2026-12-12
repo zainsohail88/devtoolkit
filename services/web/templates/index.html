@@ -20,6 +20,12 @@
       <p class="mt-1 text-small text-ink-muted">Turn a CloudFormation, AWS SAM or CDK template into Terraform. Parameters turn into variables, <code class="font-mono">!Ref</code> and <code class="font-mono">!Sub</code> into Terraform expressions and each SAM function into the resources SAM would deploy for it.</p>
       <span class="mt-4 inline-flex items-center gap-1 text-small font-medium text-accent">Open <span class="transition-transform group-hover:translate-x-1">{% include "icons/arrow-right.svg" %}</span></span>
     </a>
+    <a href="/ci-converter" class="card group">
+      <span class="inline-flex size-10 items-center justify-center rounded-md bg-accent-soft text-ink-on-accent-soft">{% include "icons/file-code.svg" %}</span>
+      <h3 class="mt-4 text-step-1 font-semibold">CI converter</h3>
+      <p class="mt-1 text-small text-ink-muted">Convert a pipeline between GitHub Actions, GitLab CI, CircleCI, Jenkins and Azure Pipelines, in any direction. Jobs, caches, artifacts, matrices and branch conditions carry over.</p>
+      <span class="mt-4 inline-flex items-center gap-1 text-small font-medium text-accent">Open <span class="transition-transform group-hover:translate-x-1">{% include "icons/arrow-right.svg" %}</span></span>
+    </a>
     <a href="/validate-yaml" class="card group">
       <span class="inline-flex size-10 items-center justify-center rounded-md bg-accent-soft text-ink-on-accent-soft">{% include "icons/file-check.svg" %}</span>
       <h3 class="mt-4 text-step-1 font-semibold">YAML check</h3>

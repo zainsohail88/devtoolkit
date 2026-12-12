@@ -14,6 +14,7 @@ The `web` service calls these endpoints from its server. In the cluster, a Netwo
 | POST | `/convert/compose-to-k8s/yaml` | The same conversion, returned as one multi-document YAML string |
 | POST | `/convert/compose-to-k8s/files` | The same conversion, returned as files: one per resource or a Helm chart |
 | POST | `/convert/cfn-to-terraform` | Converts a CloudFormation, AWS SAM or AWS CDK template to Terraform files |
+| POST | `/convert/ci` | Converts a CI pipeline between GitHub Actions, GitLab CI, CircleCI, Jenkins and Azure Pipelines |
 | POST | `/validate/yaml` | Checks YAML syntax and reports the line and column of an error |
 
 ## Convert
@@ -110,6 +111,42 @@ With `output: helm`, the files are `Chart.yaml`, `values.yaml` and `templates/*.
 
 Errors have the same shape as for the other endpoints, with `line` and `column` for syntax errors. If the converter cannot handle the structure of a template, it returns a 400 that asks you to open an issue.
 
+## CI converter
+
+`POST /convert/ci` converts a pipeline config from one CI system to another. [CI converter](ci-converter.md) explains how each part converts.
+
+```json
+{
+  "source": "github",
+  "target": "gitlab",
+  "config": "on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: make test\n"
+}
+```
+
+| Field | Required | Default | Notes |
+|-------|----------|---------|-------|
+| `source` | yes | | `github`, `gitlab`, `circleci`, `jenkins` or `azure` |
+| `target` | yes | | One of the same names. The same name as `source` returns a 400 |
+| `config` | yes | | The workflow, `.gitlab-ci.yml`, `.circleci/config.yml`, declarative `Jenkinsfile` or `azure-pipelines.yml`, at most 100,000 characters |
+
+**Success** (HTTP 200):
+
+```json
+{
+  "success": true,
+  "source": "github",
+  "target": "gitlab",
+  "files": [
+    {"path": ".gitlab-ci.yml", "content": "stages:\n  - test\ntest:\n  stage: test\n  script:\n    - make test\n"}
+  ],
+  "notes": ["Job 'test' has no image, so GitLab CI uses the default image of the runner. Set one if the job needs tools the runner image lacks."]
+}
+```
+
+`files` holds one file, named as the target expects it: `.github/workflows/ci.yml`, `.gitlab-ci.yml`, `.circleci/config.yml`, `Jenkinsfile` or `azure-pipelines.yml`.
+
+Errors have the same shape as for the other endpoints, with `line` and `column` for YAML syntax errors and Jenkinsfile parse errors. An unknown system name or a config that is too long returns a 422.
+
 ## Validate
 
 `POST /validate/yaml` takes `{"yaml": "..."}`. It accepts several documents separated by `---`.
@@ -133,10 +170,10 @@ Errors have the same shape as for the other endpoints, with `line` and `column` 
 
 These limits cap the CPU time and memory that one request can use. Real files stay far below them.
 
-| Limit | Compose and YAML check | CloudFormation | Response |
-|-------|------------------------|----------------|----------|
+| Limit | Compose, CI and YAML check | CloudFormation | Response |
+|-------|----------------------------|----------------|----------|
 | Input length | 100,000 characters | 500,000 characters | 422 |
-| Nesting depth | 100 levels | 100 levels | 400 (`valid: false` from `/validate/yaml`) |
+| Nesting depth | 100 levels (40 blocks in a Jenkinsfile) | 100 levels | 400 (`valid: false` from `/validate/yaml`) |
 | Values in the document | 10,000 | 100,000 | 400 (`valid: false` from `/validate/yaml`) |
 
 Values are counted both as written and after expanding YAML anchors and aliases.

@@ -6,6 +6,7 @@ UNAVAILABLE = "The converter is unavailable right now. Please try again in a min
 NOT_UTF8 = "DevToolkit reads UTF-8 text files. Save the file as UTF-8 and upload it again."
 EMPTY_YAML = "Paste some YAML or choose a file to upload."
 EMPTY_TEMPLATE = "Paste a template or choose a file to upload."
+EMPTY_CONFIG = "Paste a pipeline config or choose a file to upload."
 TOO_LONG = "This is too long to convert. The limit is {limit:,} characters."
 BAD_NAMESPACE = (
     "Use a namespace of up to 63 lowercase letters, digits and hyphens "
@@ -17,6 +18,8 @@ BAD_STACK_NAME = (
 )
 BAD_PROVIDER = "Choose aws or awscc as the Terraform provider."
 BAD_LAYOUT = "Choose split files or one main.tf as the file layout."
+BAD_CI_SYSTEM = "Choose a source and a target from the lists."
+SAME_CI_SYSTEM = "Choose a target that differs from the source."
 CONVERTER_FAILED = (
     "Something went wrong while converting this file. Try again. "
     "If it keeps happening, please open an issue on GitHub."

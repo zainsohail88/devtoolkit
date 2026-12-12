@@ -8,12 +8,19 @@ from fastapi import Request, UploadFile
 
 from api_client import ApiClient, ApiUnavailableError
 from errors import InputError
-from inputs import check_cfn, check_compose, read_input
+from inputs import check_cfn, check_ci, check_compose, read_input
 from log_config import logger
-from messages import CONVERTER_FAILED, EMPTY_TEMPLATE, UNAVAILABLE, VALIDATOR_FAILED
-from models import CfnForm, ComposeForm, Outcome
+from messages import (
+    CONVERTER_FAILED,
+    EMPTY_CONFIG,
+    EMPTY_TEMPLATE,
+    UNAVAILABLE,
+    VALIDATOR_FAILED,
+)
+from models import CfnForm, CiForm, ComposeForm, Outcome
 from settings import (
     CFN_API_PATH,
+    CI_API_PATH,
     COMPOSE_API_PATH,
     DEFAULT_SOURCE,
     MAX_TEMPLATE_CHARS,
@@ -22,7 +29,7 @@ from settings import (
 
 
 class ConverterService:
-    """The three tools of the site, each one call to converter-api."""
+    """The tools of the site, each one call to converter-api."""
 
     def __init__(self, api: ApiClient) -> None:
         """Use `api` to reach converter-api."""
@@ -84,6 +91,23 @@ class ConverterService:
                 "source": body.get("source", DEFAULT_SOURCE),
             }
         )
+
+    async def ci(self, form: CiForm, upload: UploadFile | None) -> Outcome:
+        """Convert a pipeline config from one CI system to another."""
+        context = form.context()
+        try:
+            context["config"] = await read_input(form.config, upload, empty=EMPTY_CONFIG)
+            check_ci(form)
+        except InputError as exc:
+            return Outcome(context | {"error": str(exc)}, 400)
+        payload = {"source": form.source, "target": form.target, "config": context["config"]}
+        answer = await self.post(CI_API_PATH, payload)
+        if answer is None:
+            return Outcome(context | {"error": UNAVAILABLE}, 502)
+        status, body = answer
+        if not self.converted(status, body):
+            return self.rejected(context, body)
+        return Outcome(context | {"files": body["files"], "notes": body.get("notes", [])})
 
     async def validate_yaml(self, text: str, upload: UploadFile | None) -> Outcome:
         """Check that the text is valid YAML."""
