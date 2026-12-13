@@ -6,10 +6,10 @@
  * such as bg-slate-50 produces no CSS: a raw value cannot sneak into a template.
  *
  * Direction: a developer tool, dark first. Four colours carry the brand: navy #021F45 for the
- * surfaces, cyan #25BFCB for anything to act on, bronze #BB8844 for labels and signals and
- * pale blue #C4DDFD for headings. Flat panels with thin borders, small radii, JetBrains Mono
- * for headings, labels and code and Inter for running text. The light theme is opt-in through
- * the toggle.
+ * surfaces, bronze #BB8844 brightened to orange for anything to act on, cyan #25BFCB for
+ * labels and signals and pale blue #C4DDFD for headings. Flat panels with thin borders, small
+ * radii, JetBrains Mono for headings, labels and code and Inter for running text. The light
+ * theme is opt-in through the toggle. It keeps teal fills and writes accent text in blue.
  *
  * Compiled by the Dockerfile (css stage) or `make css` into static/app.css.
  */
@@ -79,17 +79,18 @@
   --color-divider: #0f3263;          /* decorative: panel edges, rules */
   --color-hairline: #4a6d99;         /* interface borders (fields, buttons): 3:1 on panels */
 
-  /* accent: the brand cyan, the one colour that means "act here" */
-  --color-accent: #25bfcb;
-  --color-accent-strong: #5fd3dc;    /* hover */
+  /* accent: the brand bronze brightened to orange, the one colour that means "act here" */
+  --color-accent: #d29a4f;
+  --color-accent-strong: #e6b06a;    /* hover */
+  --color-accent-ink: #d29a4f;       /* accent as text: links, card labels */
   --color-on-accent: #021f45;
-  --color-accent-soft: #073a52;
-  --color-ink-on-accent-soft: #7fdde4;
+  --color-accent-soft: #33270f;
+  --color-ink-on-accent-soft: #f0c27f;
   --color-focus: var(--color-accent);
 
-  /* signal: the brand bronze, for labels, counts and notes */
-  --color-signal: #d6a464;
-  --color-signal-soft: #2b2418;
+  /* signal: the brand cyan, for labels, counts and notes */
+  --color-signal: #25bfcb;
+  --color-signal-soft: #073a52;
 
   /* errors and success */
   --color-danger: #ff8a80;
@@ -100,9 +101,9 @@
   --color-ink-on-success-soft: #9fe6b8;
 
   /* YAML syntax colours in the editors, all >= 4.5:1 on the sunken surface */
-  --color-syntax-key: #25bfcb;
+  --color-syntax-key: #d29a4f;
   --color-syntax-string: #c4ddfd;
-  --color-syntax-number: #d6a464;
+  --color-syntax-number: #25bfcb;
   --color-syntax-bool: #f4a3c4;
   --color-syntax-comment: #7d97bb;
   --color-syntax-punct: #9db7d8;
@@ -156,9 +157,10 @@
   --color-hairline: #6f84a0;
   --color-accent: #08727a;
   --color-accent-strong: #065b62;
+  --color-accent-ink: #1a56b0;
   --color-on-accent: #ffffff;
   --color-accent-soft: #d5f3f5;
-  --color-ink-on-accent-soft: #075d64;
+  --color-ink-on-accent-soft: #1a56b0;
   --color-signal: #8a5d22;
   --color-signal-soft: #f6ecdd;
   --color-danger: #b42318;
@@ -167,8 +169,8 @@
   --color-success: #15803d;
   --color-success-soft: #dcf5e4;
   --color-ink-on-success-soft: #14532d;
-  --color-syntax-key: #08727a;
-  --color-syntax-string: #1d4f91;
+  --color-syntax-key: #1a56b0;
+  --color-syntax-string: #5b3fa6;
   --color-syntax-number: #8a5d22;
   --color-syntax-bool: #b4235c;
   --color-syntax-comment: #4d6585;
@@ -235,7 +237,7 @@
     @apply border-accent bg-accent text-on-accent hover:border-accent-strong hover:bg-accent-strong;
   }
   .btn-secondary {
-    @apply border-hairline bg-surface-raised text-ink hover:border-accent hover:text-accent;
+    @apply border-hairline bg-surface-raised text-ink hover:border-accent hover:text-accent-ink;
   }
   .btn-ghost {
     @apply border-transparent bg-transparent text-ink-muted hover:bg-accent-soft hover:text-ink-on-accent-soft;
