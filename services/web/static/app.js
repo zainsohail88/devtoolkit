@@ -8,8 +8,8 @@
   const toggle = document.querySelector("[data-theme-toggle]");
   if (toggle) {
     const root = document.documentElement;
-    const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-    const current = () => root.dataset.theme || (systemDark.matches ? "dark" : "light");
+    // Dark is the default. Light is only ever an explicit choice.
+    const current = () => root.dataset.theme || "dark";
     const render = () => {
       const next = current() === "dark" ? "light" : "dark";
       toggle.setAttribute("aria-label", `Switch to ${next} theme`);
@@ -27,7 +27,6 @@
       }
       render();
     });
-    systemDark.addEventListener("change", render);
     render();
     toggle.hidden = false;
   }
