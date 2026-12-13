@@ -8,7 +8,7 @@
 
 <section aria-labelledby="tools-heading">
   <h2 id="tools-heading" class="label text-signal">Tools</h2>
-  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
     <a href="/compose-to-k8s" class="card group">
       <p class="font-mono text-small text-accent-ink">compose → kubernetes</p>
       <h3 class="mt-3 text-step-1">Docker Compose to Kubernetes</h3>
@@ -19,6 +19,12 @@
       <p class="font-mono text-small text-accent-ink">cloudformation → terraform</p>
       <h3 class="mt-3 text-step-1">CloudFormation, SAM and CDK to Terraform</h3>
       <p class="mt-2 text-small text-ink-muted">Turn a CloudFormation, AWS SAM or CDK template into Terraform. Parameters turn into variables, <code class="font-mono">!Ref</code> and <code class="font-mono">!Sub</code> into Terraform expressions and each SAM function into the resources SAM would deploy for it.</p>
+      <span class="mt-6 inline-flex items-center gap-1 font-mono text-small font-bold text-accent-ink">Open <span class="transition-transform group-hover:translate-x-1">{% include "icons/arrow-right.svg" %}</span></span>
+    </a>
+    <a href="/ci-converter" class="card group">
+      <p class="font-mono text-small text-accent-ink">ci → ci</p>
+      <h3 class="mt-3 text-step-1">CI converter</h3>
+      <p class="mt-2 text-small text-ink-muted">Convert a pipeline between GitHub Actions, GitLab CI, CircleCI, Jenkins and Azure Pipelines, in any direction. Jobs, caches, artifacts, matrices and branch conditions carry over.</p>
       <span class="mt-6 inline-flex items-center gap-1 font-mono text-small font-bold text-accent-ink">Open <span class="transition-transform group-hover:translate-x-1">{% include "icons/arrow-right.svg" %}</span></span>
     </a>
     <a href="/validate-yaml" class="card group">

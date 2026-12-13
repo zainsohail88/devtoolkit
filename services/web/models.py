@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from settings import SOURCE_LABELS
+from settings import CI_SYSTEMS, SOURCE_LABELS
 
 
 @dataclass
@@ -46,6 +46,24 @@ class CfnForm:
             "stack_name": self.stack_name,
             "include_imports": self.include_imports,
             "source_labels": SOURCE_LABELS,
+        }
+
+
+@dataclass
+class CiForm:
+    """The fields of the CI converter form."""
+
+    config: str
+    source: str = "github"
+    target: str = "gitlab"
+
+    def context(self) -> dict[str, Any]:
+        """The template context that fills the form with these values."""
+        return {
+            "config": self.config,
+            "source": self.source,
+            "target": self.target,
+            "systems": CI_SYSTEMS,
         }
 
 

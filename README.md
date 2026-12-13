@@ -4,10 +4,11 @@ DevToolkit converts infrastructure code from one tool to another. It runs as two
 
 **Hosted version:** [devtoolkit.cloud.run](https://devtoolkit.cloud.run)
 
-DevToolkit has two converters. Each one has a web page and an API endpoint:
+DevToolkit has three converters. Each one has a web page and an API endpoint:
 
 - Docker Compose to Kubernetes
 - CloudFormation, AWS SAM and AWS CDK to Terraform
+- CI pipelines in any direction between GitHub Actions, GitLab CI, CircleCI, Jenkins and Azure Pipelines
 
 The project also shows how to run a small service on Kubernetes. It uses plain manifests, health probes, resource limits, non-root containers, a NetworkPolicy and a full CI/CD pipeline. All of it is small enough to read in one sitting.
 
@@ -112,6 +113,7 @@ resource "aws_s3_bucket_versioning" "logs_versioning" {
 | [API reference](docs/reference/api.md) | Endpoints, requests, responses, errors and input limits |
 | [Conversion rules](docs/reference/conversion-rules.md) | How each Compose field maps to Kubernetes |
 | [CloudFormation to Terraform](docs/reference/cloudformation-to-terraform.md) | How CloudFormation, SAM and CDK templates convert to Terraform |
+| [CI converter](docs/reference/ci-converter.md) | How pipelines convert between GitHub Actions, GitLab CI, CircleCI, Jenkins and Azure Pipelines |
 | [Architecture](docs/architecture.md) | The project layout, the two services and how they run on Kubernetes |
 | [CI/CD](docs/operations/ci-cd.md) | Workflows, image publishing and security scanning |
 | [Deploying to your cluster](docs/operations/deploy.md) | How to run DevToolkit on your own Kubernetes cluster |

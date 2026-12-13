@@ -21,6 +21,7 @@
       <div class="order-last -mx-3 flex w-full gap-1 overflow-x-auto px-1 pt-1 lg:order-none lg:mx-0 lg:w-auto lg:self-stretch lg:overflow-visible lg:pt-0">
         <a href="/compose-to-k8s" class="nav-link"{% if request.url.path == '/compose-to-k8s' %} aria-current="page"{% endif %}>Compose → Kubernetes</a>
         <a href="/cfn-to-terraform" class="nav-link"{% if request.url.path == '/cfn-to-terraform' %} aria-current="page"{% endif %}>CloudFormation → Terraform</a>
+        <a href="/ci-converter" class="nav-link"{% if request.url.path == '/ci-converter' %} aria-current="page"{% endif %}>CI converter</a>
         <a href="/validate-yaml" class="nav-link"{% if request.url.path == '/validate-yaml' %} aria-current="page"{% endif %}>YAML check</a>
       </div>
       <div class="ml-auto flex items-center gap-2 py-2">

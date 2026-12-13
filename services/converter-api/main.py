@@ -12,6 +12,8 @@ from fastapi.responses import JSONResponse
 
 from converters.cfn.errors import CfnError
 from converters.cfn.pipeline import convert_template
+from converters.ci.convert import convert_pipeline
+from converters.ci.errors import CiError
 from converters.compose_to_k8s import (
     ComposeError,
     convert_compose_to_k8s,
@@ -20,7 +22,7 @@ from converters.compose_to_k8s import (
 )
 from converters.render import chart_name_from, render_files
 from converters.yaml_safety import YamlLimitError, check_yaml_limits, load_yaml_documents
-from schemas import CfnRequest, ConvertFilesRequest, ConvertRequest, ValidateRequest
+from schemas import CfnRequest, CiRequest, ConvertFilesRequest, ConvertRequest, ValidateRequest
 
 LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
 
@@ -56,13 +58,15 @@ app = FastAPI(
     title="DevToolkit converter API",
     description=(
         "Converts docker-compose files to Kubernetes manifests or a Helm chart. "
-        "Converts CloudFormation, AWS SAM and AWS CDK templates to Terraform."
+        "Converts CloudFormation, AWS SAM and AWS CDK templates to Terraform. "
+        "Converts CI pipelines between GitHub Actions, GitLab CI, CircleCI, Jenkins and "
+        "Azure Pipelines."
     ),
     version="1.0.0",
 )
 
 
-def _error(exc: ComposeError | CfnError, status_code: int = 400) -> JSONResponse:
+def _error(exc: ComposeError | CfnError | CiError, status_code: int = 400) -> JSONResponse:
     """The JSON error response for a rejected input, with its position when known."""
     content: dict[str, Any] = {"success": False, "error": exc.message}
     if exc.line is not None:
@@ -153,6 +157,31 @@ def convert_cfn(request: CfnRequest) -> dict[str, Any] | JSONResponse:
                 "success": False,
                 "error": "The converter failed on an unexpected structure in this template. "
                 "Open an issue with a small example template so it can be fixed.",
+            },
+        )
+    response: dict[str, Any] = {"success": True}
+    response.update(result)
+    return response
+
+
+@app.post("/convert/ci", response_model=None)
+def convert_ci(request: CiRequest) -> dict[str, Any] | JSONResponse:
+    """Convert a CI pipeline config from one system to another."""
+    try:
+        result = convert_pipeline(request.config, request.source, request.target)
+    except CiError as exc:
+        logger.info("conversion rejected: %s", exc)
+        return _error(exc)
+    except (KeyError, TypeError, AttributeError, IndexError, ValueError):
+        # As for templates: a config shape the converter does not expect is a bug to fix, but
+        # the user still gets an answer instead of a 500.
+        logger.exception("ci conversion failed on an unexpected config shape")
+        return JSONResponse(
+            status_code=400,
+            content={
+                "success": False,
+                "error": "The converter failed on an unexpected structure in this config. "
+                "Open an issue with a small example config so it can be fixed.",
             },
         )
     response: dict[str, Any] = {"success": True}

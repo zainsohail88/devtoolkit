@@ -270,3 +270,211 @@ EXAMPLE_CDK = """\
 """
 
 EXAMPLES = {"cloudformation": EXAMPLE_CLOUDFORMATION, "sam": EXAMPLE_SAM, "cdk": EXAMPLE_CDK}
+
+# Examples for the CI converter page: one pipeline per system, each with a few jobs that
+# depend on each other, a cache or an artifact and a branch condition, so the result shows
+# how each part converts.
+EXAMPLE_GITHUB_ACTIONS = """\
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm test
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/deploy.sh
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+"""
+
+EXAMPLE_GITLAB_CI = """\
+stages: [test, build, deploy]
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+test:
+  stage: test
+  image: python:3.13
+  services:
+    - name: postgres:17
+      alias: db
+  variables:
+    POSTGRES_PASSWORD: postgres
+    DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+  cache:
+    key:
+      files: [requirements.txt]
+    paths: [.cache/pip]
+  script:
+    - pip install -r requirements.txt
+    - pytest
+
+build:
+  stage: build
+  image: python:3.13
+  script:
+    - python -m build
+  artifacts:
+    paths: [dist/]
+
+deploy:
+  stage: deploy
+  image: python:3.13
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - ./scripts/deploy.sh "$CI_COMMIT_SHA"
+"""
+
+EXAMPLE_CIRCLECI = """\
+version: 2.1
+
+jobs:
+  test:
+    docker:
+      - image: cimg/node:22.11
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - npm-{{ checksum "package-lock.json" }}
+      - run: npm ci
+      - save_cache:
+          key: npm-{{ checksum "package-lock.json" }}
+          paths: [~/.npm]
+      - run:
+          name: Test
+          command: npm test
+      - store_artifacts:
+          path: coverage
+  deploy:
+    docker:
+      - image: cimg/node:22.11
+    steps:
+      - checkout
+      - run: ./scripts/deploy.sh
+
+workflows:
+  main:
+    jobs:
+      - test
+      - deploy:
+          requires: [test]
+          filters:
+            branches:
+              only: main
+"""
+
+EXAMPLE_JENKINSFILE = """\
+pipeline {
+    agent { docker { image 'golang:1.23' } }
+    environment {
+        CGO_ENABLED = '0'
+    }
+    options {
+        timeout(time: 30, unit: 'MINUTES')
+    }
+    stages {
+        stage('Build') {
+            steps {
+                sh 'go build ./...'
+            }
+        }
+        stage('Checks') {
+            parallel {
+                stage('Test') {
+                    steps {
+                        sh 'go test ./...'
+                    }
+                }
+                stage('Vet') {
+                    steps {
+                        sh 'go vet ./...'
+                    }
+                }
+            }
+        }
+        stage('Deploy') {
+            when {
+                branch 'main'
+            }
+            steps {
+                sh './scripts/deploy.sh'
+                archiveArtifacts artifacts: 'bin/*'
+            }
+        }
+    }
+}
+"""
+
+EXAMPLE_AZURE_PIPELINES = """\
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: test
+    strategy:
+      matrix:
+        python312:
+          pythonVersion: "3.12"
+        python313:
+          pythonVersion: "3.13"
+    steps:
+      - task: UsePythonVersion@0
+        inputs:
+          versionSpec: $(pythonVersion)
+      - script: |
+          pip install -r requirements.txt
+          pytest
+        displayName: Test
+  - job: deploy
+    dependsOn: test
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    steps:
+      - script: ./scripts/deploy.sh $(Build.SourceVersion)
+        displayName: Deploy
+"""
+
+CI_EXAMPLES = {
+    "github": EXAMPLE_GITHUB_ACTIONS,
+    "gitlab": EXAMPLE_GITLAB_CI,
+    "circleci": EXAMPLE_CIRCLECI,
+    "jenkins": EXAMPLE_JENKINSFILE,
+    "azure": EXAMPLE_AZURE_PIPELINES,
+}

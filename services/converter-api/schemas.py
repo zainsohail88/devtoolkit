@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from converters.cfn.constants import MAX_TEMPLATE_CHARS
+from converters.ci.constants import MAX_CONFIG_CHARS
 
 # Large enough for any real compose file, small enough to stop someone posting megabytes of YAML.
 MAX_INPUT_CHARS = 100_000
@@ -71,6 +72,22 @@ class CfnRequest(BaseModel):
         False,
         description="Also write imports.tf, so Terraform can take over the resources the stack "
         "already created.",
+    )
+
+
+CiSystem = Literal["github", "gitlab", "circleci", "jenkins", "azure"]
+
+
+class CiRequest(BaseModel):
+    """A pipeline config to convert from one CI system to another."""
+
+    source: CiSystem = Field(..., description="The CI system the config is written for.")
+    target: CiSystem = Field(..., description="The CI system to convert the config to.")
+    config: str = Field(
+        ...,
+        max_length=MAX_CONFIG_CHARS,
+        description="The pipeline config: a workflow, .gitlab-ci.yml, .circleci/config.yml, "
+        "declarative Jenkinsfile or azure-pipelines.yml.",
     )
 
 

@@ -1,0 +1,63 @@
+// Build, test and deploy a Go service.
+pipeline {
+    agent { docker { image 'golang:1.22' } }
+    triggers {
+        cron('H 2 * * *')
+    }
+    environment {
+        GOFLAGS = '-mod=readonly'
+        REGISTRY_TOKEN = credentials('registry-token')
+    }
+    options {
+        timeout(time: 1, unit: 'HOURS')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+    stages {
+        stage('Build') {
+            steps {
+                sh 'go build ./...'
+            }
+        }
+        stage('Checks') {
+            parallel {
+                stage('Unit tests') {
+                    steps {
+                        sh 'go test ./... -coverprofile=cover.out'
+                        archiveArtifacts artifacts: 'cover.out'
+                    }
+                }
+                stage('Vet') {
+                    steps {
+                        sh "go vet ./... && echo build ${BUILD_NUMBER}"
+                    }
+                }
+            }
+        }
+        stage('Deploy') {
+            when {
+                branch 'main'
+            }
+            steps {
+                dir('deploy') {
+                    sh '''
+                        ./push.sh
+                        echo pushed
+                    '''
+                }
+                script {
+                    currentBuild.description = "deployed"
+                }
+            }
+            post {
+                failure {
+                    echo 'Deploy failed'
+                }
+            }
+        }
+    }
+    post {
+        always {
+            junit 'reports/*.xml'
+        }
+    }
+}

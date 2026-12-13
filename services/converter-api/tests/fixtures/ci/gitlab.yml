@@ -1,0 +1,65 @@
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_TAG
+
+default:
+  image: python:3.12
+
+build:
+  stage: build
+  cache:
+    key:
+      files:
+        - requirements.txt
+      prefix: pip
+    paths:
+      - .cache/pip
+  before_script:
+    - python -m venv .venv
+  script:
+    - . .venv/bin/activate
+    - pip install -r requirements.txt
+    - python -m build
+  artifacts:
+    name: dist
+    paths:
+      - dist/
+
+test:
+  stage: test
+  services:
+    - name: postgres:16
+      alias: db
+      variables:
+        POSTGRES_PASSWORD: postgres
+  variables:
+    DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+  parallel:
+    matrix:
+      - PYTHON: ["3.11", "3.12"]
+  image: python:$PYTHON
+  script:
+    - pip install -r requirements.txt
+    - pytest --junitxml=report.xml
+  after_script:
+    - echo "Tested commit $CI_COMMIT_SHA"
+  timeout: 30m
+
+deploy:
+  stage: deploy
+  needs: [build]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  allow_failure: true
+  script:
+    - ./scripts/deploy.sh "$CI_COMMIT_SHA"
