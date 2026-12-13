@@ -86,7 +86,7 @@ def test_probes(client):
 def test_index_names_the_product_and_lists_the_tools(client):
     html = client.get("/").text
     assert "<h1" in html and ">DevToolkit</h1>" in html
-    assert "Move infrastructure code from one tool to another." in html
+    assert "Convert infrastructure code between tools." in html
     assert 'href="/compose-to-k8s" class="card' in html
     assert 'href="/validate-yaml" class="card' in html
     assert html.count("<svg") >= 6  # icons are inlined, not fetched
@@ -157,7 +157,7 @@ def test_404_page_has_a_way_back(client):
 def test_405_page(client):
     response = client.post("/", content=b"", headers={"Content-Length": "0"})
     assert response.status_code == 405
-    assert "only works through the form" in response.text
+    assert "Use the form on this page." in response.text
 
 
 def test_malformed_form_gets_an_html_error(client, fake_api):
@@ -722,7 +722,7 @@ def test_cfn_zip_without_notes_and_after_an_error(client, fake_api):
         notes = archive.read("CONVERSION_NOTES.md").decode()
     assert (
         "DevToolkit converted this unknown-kind template" in notes
-        and "- Nothing to review. Every resource converted as it is." in notes
+        and "- Nothing to review." in notes
     )
     fake_api.status = 400
     fake_api.body = {"success": False, "error": "No resources"}
