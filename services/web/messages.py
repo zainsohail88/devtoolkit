@@ -30,7 +30,7 @@ VALIDATOR_FAILED = (
 )
 
 NOT_FOUND = "We could not find that page."
-METHOD_NOT_ALLOWED = "This address only works through the form on its page."
+METHOD_NOT_ALLOWED = "Use the form on this page."
 BAD_FORM = "Some fields are missing or invalid. Check the form and try again."
 HTTP_ERROR_MESSAGES = {404: NOT_FOUND, 405: METHOD_NOT_ALLOWED}
 
@@ -46,4 +46,4 @@ NOTES_INTRO = (
     "DevToolkit converted this {source} template to Terraform. "
     "Review these items before you apply it."
 )
-NOTES_NONE = "- Nothing to review. Every resource converted as it is."
+NOTES_NONE = "- Nothing to review."
